@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Clean example must pass
+        run: python3 skill_source_check.py examples/clean-skill
+      - name: Poisoned example must be flagged
+        run: |
+          if python3 skill_source_check.py examples/poisoned-skill; then
+            echo "poisoned example was not flagged" && exit 1
+          fi
